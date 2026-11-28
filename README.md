@@ -23,7 +23,7 @@ Samsung stock bootloader
   -> loads boot.img "kernel" section = uniLoader (secondary bootloader)
   -> uniLoader relocates its embedded Linux kernel Image + DTB + initramfs
      to fixed physical addresses and jumps into the kernel
-  -> Linux kernel (6.15-rc1, near-mainline) unpacks the initramfs
+  -> Linux kernel (6.18 LTS, near-mainline) unpacks the initramfs
   -> postmarketos-mkinitfs's /init script mounts the real root filesystem
      and switch_root's into it
 ```
@@ -32,6 +32,29 @@ uniLoader is needed because this bootloader cannot speak the modern,
 device-tree-only boot protocol a near-mainline kernel expects; it embeds the
 kernel/dtb/initramfs inside itself at build time and relocates them into RAM
 by hand before jumping to the kernel.
+
+## Kernel: 6.18 LTS
+
+The kernel package now builds from
+[`MachuraHarry/linux-exynos7885`](https://github.com/MachuraHarry/linux-exynos7885),
+branch `gta3xl-6.18`: Mollomm1's `gta3xl` branch (300 commits on top of
+6.15-rc1) rebased onto **Linux 6.18.65 LTS**.
+
+- 24 commits were dropped: 15 Exynos7870-only commits (other phones, not
+  the T510) and 9 that are already in mainline 6.18 (ACPM fixes, the
+  schedutil limits fix, the IOMMU reserved-regions change).
+- The Exynos7885 ACPM transport changes were re-applied on top of the
+  reworked mainline driver (doorbell and txdone inside the TX lock).
+- 6 "adapt to Linux 6.18" commits cover API changes: PLL `determine_rate`,
+  power-supply `fwnode`, DRM bridge allocation/attach, timer and cfg80211
+  changes in the SCSC Wi-Fi driver, `h4_recv_buf()` for SCSC Bluetooth, and
+  the non-const `struct acpm_handle`.
+- The kernel config was migrated with `olddefconfig`; the legacy iptables
+  modules were re-enabled (they moved behind `NETFILTER_XTABLES_LEGACY` in
+  6.17).
+
+**Status:** builds (kernel, modules, DTB, uniLoader); not yet booted on
+hardware.
 
 ## The two bugs that blocked boot
 
