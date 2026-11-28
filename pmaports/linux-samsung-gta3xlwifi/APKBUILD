@@ -1,9 +1,9 @@
 # Reference: <https://postmarketos.org/vendorkernel>
-# Kernel config based on: arch/arm64/configs/pmos-a30_defconfig
+# Kernel config based on: arch/arm64/configs/pmos-a30_defconfig, migrated to 6.18 LTS
 
 pkgname=linux-samsung-gta3xlwifi
-pkgver=6.15
-pkgrel=91
+pkgver=6.18.65
+pkgrel=0
 pkgdesc="Samsung Galaxy Tab A with close to mainline kernel"
 arch="aarch64"
 _carch="arm64"
@@ -26,9 +26,9 @@ makedepends="
 "
 
 # Source
-_owner="Mollomm1"
+_owner="MachuraHarry"
 _repository="linux-exynos7885"
-_commit="fc00f9f2fad40220e00073549b8c1ff10a01cdad"
+_commit="57b3b26809588cbf791cb6a1cd8d3db70b2c1fd7"
 
 # Device specific
 _config="config-$_flavor.$arch"
@@ -119,9 +119,9 @@ package() {
 }
 
 sha512sums="
-1cc869f5d638fd6439be11ecba921c674570b2831babf40b508f27ee31ea5d13259743fb0e296c6e3d540627f85c1e29e7c6984085cb977690081287c47c8668  linux-samsung-gta3xlwifi-fc00f9f2fad40220e00073549b8c1ff10a01cdad.tar.gz
+75b54e44bb6e8688266f5668bac74755323723c5c31f3c004e025a9fcde072cf814a69c883efc9b02743ba152cc1011e3e5d2f5ee3bf587d67f0e79249c8df94  linux-samsung-gta3xlwifi-57b3b26809588cbf791cb6a1cd8d3db70b2c1fd7.tar.gz
 5c8af56e0b84bf6eb120085bd91eaa7663d6b1c7c9c96d1786144b4879a74369a3ad7e236ffa9bc318ebb1dc343e29054de476a2e1fad96ee5046e7cdb989321  uniLoader.zip
-dab025d606b57d07f78c423aeec252e6917fae9a1d173d8d1a4cabb5f8f111e0930fd6cb6d58bb09a651fae3bc0c8a55372fc007f012eb0574141f5b828e2751  config-samsung-gta3xlwifi.aarch64
+ab96653f89fd320e07e0c2ff694a91a344d4eea80cc13fad97f35044edca9fe4e9f307144df96dfb1104944be13f16721f089c96590ed461c35dd22f26d4ac09  config-samsung-gta3xlwifi.aarch64
 eb18cffd8c54b76f5c97ebed118fbf21d9da72b6fdb843baa096f115fb03f9f363dffef94f4012f0c24714ba81b66f08d9264b3a5365d6397f288e53b39cfae9  exynos7904-t510.dts
 0f7f118b9aa3f3ba7f6048667497f5317058cc1848d91215d321d47524b6fbebc382a3a986b9fa191af8eb6fb20c3e15b1c8db9d51d44d9d5aa71a997f648039  0001-increase-u_serial-console-buffer.patch
 "
