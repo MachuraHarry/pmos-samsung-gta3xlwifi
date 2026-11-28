@@ -53,8 +53,43 @@ branch `gta3xl-6.18`: Mollomm1's `gta3xl` branch (300 commits on top of
   modules were re-enabled (they moved behind `NETFILTER_XTABLES_LEGACY` in
   6.17).
 
-**Status:** builds (kernel, modules, DTB, uniLoader); not yet booted on
-hardware.
+**Status:** boots on real hardware (2026-11-28). Display, touchscreen and
+Wi-Fi work. Tested with a fresh `pmbootstrap install` (v25.12, XFCE4,
+OpenRC) and the boot.img from `tools/build-bootimg.sh` (see below).
+
+### Boot image: initramfs must be embedded in uniLoader-t510
+
+The boot.img that `pmbootstrap install` generates does **not** boot. It
+carries the initramfs as a separate boot.img ramdisk, the Samsung
+bootloader loads it somewhere else, and the kernel finds garbage at
+`0x84000000`:
+
+```
+Initramfs unpacking failed: invalid magic at start of compressed archive
+...
+Kernel panic - not syncing: VFS: Unable to mount root fs
+```
+
+The image that boots builds
+[`uniLoader-t510`](https://github.com/Mollomm1/uniLoader-t510)
+(`gta3xl_defconfig`) with kernel Image, DTB **and initramfs** embedded, and
+leaves the boot.img ramdisk empty. uniLoader then copies the initramfs to
+`CONFIG_RAMDISK_ENTRY` itself. The kernel APKBUILD still builds the
+generic `Mollomm1/uniLoader` with an empty `blob/ramdisk`, because the
+initramfs only exists after `mkinitfs` has run in the rootfs.
+
+`tools/build-bootimg.sh` builds that image from the rootfs `/boot`
+(`vmlinuz`, DTB, `initramfs`):
+
+```sh
+tools/build-bootimg.sh ~/.local/var/pmbootstrap/chroot_rootfs_samsung-gta3xlwifi boot.img
+# then, with the tablet in TWRP:
+adb push boot.img /tmp/boot.img
+adb shell dd if=/tmp/boot.img of=/dev/block/by-name/boot bs=4M conv=fsync
+```
+
+Run it again after every kernel or initramfs update, because the boot
+partition is not rewritten automatically.
 
 ## The two bugs that blocked boot
 
@@ -199,8 +234,18 @@ there. It requires `git`; `pmbootstrap` itself you need to
 5. `pmbootstrap install --android-recovery-zip --password "<pw>"`.
 6. Flash the resulting zip via TWRP, same as any other `heimdall-bootimg`
    postmarketOS device.
+7. Build the real boot image with `tools/build-bootimg.sh` and write it to
+   the `boot` partition from TWRP (see "Boot image" above). The boot.img
+   inside the zip panics with `Initramfs unpacking failed`.
 
 ## Known remaining issues
+
+- A fresh install from this repo alone fails: `device-samsung-gta3xlwifi`
+  depends on forked `libcamera>=99990.7.2-r100` and
+  `mesa>=26.3.0_git20261014-r3`, plus `firmware-samsung-gta3xlwifi`, and
+  none of those packages are published here. For the 6.18 test the version
+  pins were dropped locally (stock Mesa/libcamera) and the firmware package
+  was rebuilt from the files on the previously installed system.
 
 - `UDC core: g1: couldn't find an available UDC or it's busy` /
   `Couldn't write new UDC` during the initramfs's own USB gadget (networking)
